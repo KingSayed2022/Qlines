@@ -1,0 +1,60 @@
+name: Build QualiLens Windows EXE
+
+on:
+  workflow_dispatch:          # Manual trigger from GitHub UI
+  push:
+    branches: [ main ]
+    paths:
+      - 'qualilens/**'
+      - '.github/workflows/build-windows-exe.yml'
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'   # More stable than 3.8 on modern runners
+
+      - name: Install dependencies
+        working-directory: qualilens
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build EXE with PyInstaller
+        working-directory: qualilens
+        run: |
+          pyinstaller `
+            --noconfirm `
+            --clean `
+            --onefile `
+            --name "QualiLens" `
+            --console `
+            --hidden-import=qualilens `
+            --hidden-import=qualilens.rounding `
+            --hidden-import=qualilens.spec `
+            --hidden-import=qualilens.codes `
+            --hidden-import=qualilens.evaluate `
+            --hidden-import=qualilens.stats `
+            --hidden-import=qualilens.store `
+            --hidden-import=qualilens.template `
+            --hidden-import=qualilens.process `
+            --hidden-import=qualilens.charts `
+            --hidden-import=qualilens.report `
+            --hidden-import=qualilens.export_xlsx `
+            --hidden-import=qualilens.export_docx `
+            --hidden-import=qualilens.sample `
+            run_demo.py
+
+      - name: Upload EXE as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QualiLens-Windows-EXE
+          path: qualilens/dist/QualiLens.exe
+          retention-days: 30
