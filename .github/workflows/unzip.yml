@@ -2,6 +2,11 @@ name: Extract ZIP in place
 
 on:
   workflow_dispatch:
+    inputs:
+      archive:
+        description: 'Name of the zip file in the repository root'
+        required: true
+        default: 'qualilens_apqr_app_v0.2.zip'
 
 permissions:
   contents: write
@@ -16,7 +21,7 @@ jobs:
 
       - name: Extract archive
         run: |
-          archive="qualilens_apqr_engine_v0.1.zip"
+          archive="${{ github.event.inputs.archive }}"
           test -f "$archive"
           unzip -o "$archive"
 
@@ -29,6 +34,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nothing to commit"
           else
-            git commit -m "Extract qualilens_apqr_engine_v0.1.zip"
+            git commit -m "Extract ${{ github.event.inputs.archive }}"
             git push
           fi
+          
