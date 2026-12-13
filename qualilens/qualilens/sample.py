@@ -3,9 +3,9 @@ import random
 
 LIBRARY = [
     {"name": "Assay (HPLC)", "unit": "%", "result_type": "number", "rounding": {"mode": "fixed", "places": 1}, "ql": "", "disregard": "", "dl": "",
-     "graphs": ["Line chart", "Histogram"], "stats": "Cpk", "group": ""},
+     "graphs": ["Line chart", "Histogram", "I-MR chart"], "stats": "Cpk", "group": ""},
     {"name": "Imp-A", "unit": "%", "result_type": "number", "rounding": {"mode": "auto"}, "ql": "0.03", "disregard": "0.05", "dl": "0.01",
-     "graphs": ["Time series (multiple)", "Histogram"], "stats": "Cpu", "group": "HPLC related substances"},
+     "graphs": ["Time series (multiple)", "Histogram", "I-MR chart"], "stats": "Cpu", "group": "HPLC related substances"},
     {"name": "Imp-B", "unit": "%", "result_type": "number", "rounding": {"mode": "auto"}, "ql": "0.03", "disregard": "0.05", "dl": "0.01",
      "graphs": ["Time series (multiple)", "Histogram"], "stats": "Cpu", "group": "HPLC related substances"},
     {"name": "Imp-F", "unit": "%", "result_type": "number", "rounding": {"mode": "auto"}, "ql": "0.03", "disregard": "0.05", "dl": "0.01",

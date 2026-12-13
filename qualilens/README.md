@@ -3,7 +3,7 @@
 Every batch, in perspective.
 Developed by MAHABOOB SUBHANI SAYED, Senior Pharmaceutical Professional.
 
-## What exists in this build (engine, no screens yet)
+## What exists in this build (v0.2: engine + Windows screens)
 | Module | Purpose |
 |---|---|
 | `rounding.py` | half-up Decimal rounding, reporting decimals (<1.0 -> 2, >=1.0 -> 1, or fixed) |
@@ -23,4 +23,11 @@ pip install -r requirements.txt
 python -m unittest discover -s tests
 python run_demo.py demo_output
 ```
-Next build step: the PyQt5 screens (splash, four tabs, bottom banner).
+## Screens (PyQt5)
+`main.py` starts the program: splash with photo -> four tabs (Test Library, Product Master, Upload & Check, Stats & Graphs),
+bottom banner on every screen. `File > Load sample data` adds a dummy library and product to try things out.
+
+## Build the Windows 7 program
+* On GitHub: Actions > "Build QualiLens for Windows 7" > Run workflow; download the artifact `QualiLens-Windows7`.
+* On a PC: install Python 3.8.10 (64-bit), run `build.bat` in this folder; result in `dist\QualiLens\`.
+Windows 7 needs Service Pack 1 and update KB2999226 (Universal C Runtime).

@@ -68,7 +68,21 @@ def _fmt_summary(s, key):
     return format(round_half_up(v, pl + (1 if key in ("mean", "sd") else 0)), "f")
 
 
+def _ensure_docx_parts_dir():
+    """python-docx builds footer/header paths as <pkg>/parts/../templates/...; inside a PyInstaller bundle the 'parts'
+    folder does not exist on disk, so the path cannot be resolved. Create it when missing."""
+    import os
+    import docx
+    d = os.path.join(os.path.dirname(docx.__file__), "parts")
+    if not os.path.isdir(d):
+        try:
+            os.makedirs(d)
+        except OSError:
+            pass
+
+
 def write_docx(P, product, library, path, charts=None, colours=None, user=""):
+    _ensure_docx_parts_dir()
     colours = colours or DEFAULT_COLOURS
     doc = Document()
     sec = doc.sections[0]
