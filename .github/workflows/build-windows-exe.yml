@@ -1,7 +1,7 @@
-name: Build QualiLens Windows EXE
+name: Build QualiLens for Windows 7
 
 on:
-  workflow_dispatch:          # Manual trigger from GitHub UI
+  workflow_dispatch:            # run by hand: Actions tab > this workflow > Run workflow
   push:
     branches: [ main ]
     paths:
@@ -10,51 +10,65 @@ on:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: qualilens
 
     steps:
-      - name: Checkout repository
+      - name: Check out the repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
+      # Python 3.8 is the LAST version that runs on Windows 7. Do not change this line.
+      - name: Set up Python 3.8 (64-bit)
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'   # More stable than 3.8 on modern runners
+          python-version: '3.8'
+          architecture: 'x64'
 
       - name: Install dependencies
-        working-directory: qualilens
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Build EXE with PyInstaller
-        working-directory: qualilens
-        run: |
-          pyinstaller `
-            --noconfirm `
-            --clean `
-            --onefile `
-            --name "QualiLens" `
-            --console `
-            --hidden-import=qualilens `
-            --hidden-import=qualilens.rounding `
-            --hidden-import=qualilens.spec `
-            --hidden-import=qualilens.codes `
-            --hidden-import=qualilens.evaluate `
-            --hidden-import=qualilens.stats `
-            --hidden-import=qualilens.store `
-            --hidden-import=qualilens.template `
-            --hidden-import=qualilens.process `
-            --hidden-import=qualilens.charts `
-            --hidden-import=qualilens.report `
-            --hidden-import=qualilens.export_xlsx `
-            --hidden-import=qualilens.export_docx `
-            --hidden-import=qualilens.sample `
-            run_demo.py
+      - name: Run the automated tests on Python 3.8
+        run: python -W ignore -m unittest discover -s tests
 
-      - name: Upload EXE as artifact
+      - name: Build the program with PyInstaller
+        run: |
+          $docxDir = (python -c "import docx,os;print(os.path.dirname(docx.__file__))").Trim()
+          $opts = @('--noconfirm', '--clean', '--name', 'QualiLens', '--collect-data', 'docx', '--collect-data', 'openpyxl',
+                    '--add-data', "$docxDir\parts;docx\parts")
+          if (Test-Path 'assets') { $opts += @('--add-data', 'assets;assets', '--icon', 'assets/icon.ico') }
+          if (Test-Path 'main.py') {
+            Write-Host 'Building the screens application (main.py)'
+            pyinstaller @opts --windowed main.py
+          } else {
+            Write-Host 'main.py not found - building the console demo (run_demo.py)'
+            pyinstaller @opts --console run_demo.py
+          }
+
+      - name: Smoke-test the built program
+        run: |
+          if (Test-Path 'main.py') {
+            $marker = Join-Path $env:TEMP 'qualilens_selftest_ok.txt'
+            if (Test-Path $marker) { Remove-Item $marker }
+            $p = Start-Process -FilePath 'dist\QualiLens\QualiLens.exe' -ArgumentList '--selftest' -Wait -PassThru
+            if ($p.ExitCode -ne 0 -or -not (Test-Path $marker)) { throw "self-test failed (exit code $($p.ExitCode))" }
+            Write-Host 'Self-test passed'
+          } else {
+            & dist\QualiLens\QualiLens.exe smoke_out
+            if (-not (Test-Path 'smoke_out\4_APQR_report.docx')) { throw 'demo did not produce the Word report' }
+          }
+
+      - name: Zip the program folder
+        run: Compress-Archive -Path dist\QualiLens -DestinationPath QualiLens-Win7.zip
+
+      - name: Upload the zip
         uses: actions/upload-artifact@v4
         with:
-          name: QualiLens-Windows-EXE
-          path: qualilens/dist/QualiLens.exe
+          name: QualiLens-Windows7
+          path: qualilens/QualiLens-Win7.zip
           retention-days: 30
+          
